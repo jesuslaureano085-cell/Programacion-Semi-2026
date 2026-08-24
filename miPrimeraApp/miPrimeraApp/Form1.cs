@@ -16,10 +16,5 @@ namespace miPrimeraApp
         {
             InitializeComponent();
         }
-
-        private void btnSaludo_Click(object sender, EventArgs e)
-        {
-            MessageBox.Show("Hola, bienvenidos a Programación I", "Saludo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
     }
 }

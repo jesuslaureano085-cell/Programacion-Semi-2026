@@ -1,4 +1,5 @@
-﻿namespace miPrimeraApp
+﻿
+namespace miPrimeraApp
 {
     partial class Form1
     {
@@ -28,32 +29,13 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.btnSaludo = new System.Windows.Forms.Button();
-            this.SuspendLayout();
-            // 
-            // btnSaludo
-            // 
-            this.btnSaludo.Location = new System.Drawing.Point(320, 190);
-            this.btnSaludo.Name = "btnSaludo";
-            this.btnSaludo.Size = new System.Drawing.Size(150, 40);
-            this.btnSaludo.TabIndex = 0;
-            this.btnSaludo.Text = "Saludar";
-            this.btnSaludo.UseVisualStyleBackColor = true;
-            this.btnSaludo.Click += new System.EventHandler(this.btnSaludo_Click);
-            // 
-            // Form1
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.components = new System.ComponentModel.Container();
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Controls.Add(this.btnSaludo);
-            this.Name = "Form1";
-            this.Text = "Mi Primera App";
-            this.ResumeLayout(false);
+            this.Text = "Form1";
         }
 
         #endregion
-
-        private System.Windows.Forms.Button btnSaludo;
     }
 }
+

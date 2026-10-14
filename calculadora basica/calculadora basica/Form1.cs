@@ -18,18 +18,16 @@ namespace calculadora_basica
         }
 
         private void btnNum1_Click(object sender, EventArgs e)
-        {
-            double num1 = 0, num2 = 0, resultado = 0;
-            num1 = Double.Parse(txtNum1.Text);
-            if (!rdbfactrial.Checked)
-            {
-                num2 = Double.Parse(txtNum2.Text);
-            }
+        { 
+          
 
-            if (rdbsuma.Checked)
-            {
-                resultado = num1 + num2;
-            }
+            double num1=0, num2=0, resultado=0;
+            num1 = Double.Parse(txtNum1.Text); //
+            num2 = Double.Parse(txtNum2.Text);
+
+            if (rdbsuma.Checked) {
+                    resultado = num1 + num2;
+                }
             if (rdbresta.Checked)
             {
                 resultado = num1 - num2;
@@ -50,16 +48,12 @@ namespace calculadora_basica
             {
                 resultado = Math.Pow(num1, 1 / num2);
             }
-            if (rdbfactrial.Checked)
+            if (rdbfactrial.Checked) 
             {
-                resultado = 1;
-                for (int i = 1; i <= num1; i++)
-                {
-                    resultado = resultado * i;
-                }
+                resultado = Math.Pow(num1, 1 / num2);
             }
-            lbl4.Text = Math.Round(resultado, 4).ToString();
-        }
+            lbl4.Text = resultado.ToString();
+            }
 
         private void btn2_Click(object sender, EventArgs e)
         {

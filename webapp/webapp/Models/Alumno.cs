@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace webapp.Models
 {
@@ -12,5 +13,8 @@ namespace webapp.Models
         public string direccion { get; set; } = string.Empty;
         public string telefono { get; set; } = string.Empty;
         public string email { get; set; } = string.Empty;
+
+        [JsonIgnore]
+        public ICollection<Matricula>? Matriculas { get; set; }
     }
 }

@@ -72,6 +72,16 @@ document.querySelector("#tblConsultaAlumnos > tbody").addEventListener('click', 
 });
 
 function mostrarDatosAlumno(alumno) {
+    if (formActivo === 'matricula') {
+        const txtAlumno = document.getElementById('txtAlumnoMatricula');
+        if (txtAlumno) {
+            txtAlumno.value = (alumno.nombre || '').trim();
+        }
+        formActivo = '';
+        $('#busqueda_alumno').hide();
+        return;
+    }
+
     abrirVentana('alumno').then(abierta => {
         if (abierta) {
             modificarAlumno(alumno);

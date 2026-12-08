@@ -58,18 +58,166 @@ Incluye un **Asistente con inteligencia artificial** que predice cuándo se agot
 
 ---
 
-## Cómo cumple la bitácora
+## Cómo cumple la rúbrica del Proyecto Final
 
 | Criterio | Dónde está |
 |---|---|
-| **Dashboard** | Escritorio con el *Monitor de ventas*: ventas de hoy, monto, clientes y stock bajo. Se actualiza solo cada 30 s. |
-| **5 formularios CRUD básicos** | Clientes, Categorías, Proveedores, Empleados, Métodos de pago. |
-| **Búsqueda interactiva** | Cada formulario filtra mientras se escribe, sin distinguir tildes ni mayúsculas, y también busca en el servidor. |
-| **Validación** | En tres capas: navegador (DataAnnotations + jQuery), servidor (reglas de negocio, duplicados) y base de datos (índices únicos, *check constraints*, llaves foráneas). |
-| **3 formularios CRUD intermedios** | Productos, Ajustes de inventario, Promociones. |
-| **Creatividad e innovación** | Escritorio estilo 95 con intro animada propia, Asistente IA con ML.NET, compra sugerida automática, kardex y exportación a Excel. |
+| **Base de Datos SQL Server normalizada (3FN)** | 14 tablas en SQL Server con llaves primarias/foráneas, índices únicos y restricciones `CHECK` (ver diagrama y justificación abajo). |
+| **5 formularios básicos (CRUD)** | Clientes, Categorías, Proveedores, Empleados y Métodos de pago (con búsqueda interactiva y validación en 3 capas). |
+| **3 formularios intermedios (2 a 3 tablas)** | Productos, Ajustes de inventario y Promociones. |
+| **3 formularios avanzados (4 o más tablas)** | Ventas (7 tablas), Compras (5 tablas) y Devoluciones (6 tablas), todos con encabezado + detalle y transacciones SQL. |
+| **10 reportes (básicos y avanzados)** | 10 reportes con filtro de fechas, gráfico de barras, totales, impresión y exportación a Excel (`.xlsx`). |
+| **UI/UX** | Escritorio estilo Windows 95 con ventanas, barra de tareas, menú Inicio, menús contextuales, dashboard en vivo y tutorial guiado. |
+| **Innovación** | Asistente IA con ML.NET 6 (modelo SSA) para predecir agotamiento de inventario, compra sugerida automática, asistente **Moni** offline y exportación a Excel sin dependencias externas. |
+| **Usabilidad (MVP)** | Producto Mínimo Viable listo para operar: transacciones atómicas, precio histórico inmutable, anulaciones sin borrado destructivo, control de stock sin negativos, tickets imprimibles y opción de restablecer sistema. |
 
-**Requisitos extra:** 3 formularios avanzados (encabezado + detalle con transacciones), 10 reportes, menú Inicio y menú contextual, barras de herramientas con íconos en cada ventana, barra de tareas, cuadros de diálogo y la IA.
+---
+
+## Base de datos y normalización (3FN)
+
+La base de datos `MonitorVentasDb` está modelada en **SQL Server** con **Entity Framework Core (Code First + 5 migraciones)** y consta de **14 tablas** normalizadas a la **Tercera Forma Normal (3FN)**:
+
+```mermaid
+erDiagram
+    Categorias ||--o{ Productos : clasifica
+    Proveedores ||--o{ Productos : suministra
+    Productos ||--o{ AjustesInventario : ajusta
+    Empleados ||--o{ AjustesInventario : registra
+    Productos |o--o{ Promociones : aplica_a
+    Categorias |o--o{ Promociones : aplica_a
+    Clientes |o--o{ Ventas : realiza
+    Empleados ||--o{ Ventas : atiende
+    MetodosPago ||--o{ Ventas : paga_con
+    Ventas ||--|{ DetallesVenta : contiene
+    Productos ||--o{ DetallesVenta : se_vende_en
+    Proveedores ||--o{ Compras : factura
+    Empleados ||--o{ Compras : recibe
+    Compras ||--|{ DetallesCompra : contiene
+    Productos ||--o{ DetallesCompra : se_compra_en
+    Ventas ||--o{ Devoluciones : origina
+    Empleados ||--o{ Devoluciones : procesa
+    Devoluciones ||--|{ DetallesDevolucion : contiene
+    DetallesVenta ||--o{ DetallesDevolucion : devuelve
+
+    Clientes {
+        int ClienteId PK
+        string Nombre
+        string Telefono UK
+        string Direccion
+    }
+    Categorias {
+        int CategoriaId PK
+        string Nombre UK
+        string Descripcion
+    }
+    Proveedores {
+        int ProveedorId PK
+        string Nombre UK
+        string Contacto
+        string Telefono
+        string Correo
+        string Direccion
+    }
+    Empleados {
+        int EmpleadoId PK
+        string Nombre
+        string Dui UK
+        string Cargo
+        string Telefono
+        datetime FechaIngreso
+        bool Activo
+    }
+    MetodosPago {
+        int MetodoPagoId PK
+        string Nombre UK
+        string Descripcion
+        bool Activo
+    }
+    Productos {
+        int ProductoId PK
+        string Codigo UK
+        string Nombre
+        int CategoriaId FK
+        int ProveedorId FK
+        decimal Precio
+        int Stock
+    }
+    AjustesInventario {
+        int AjusteInventarioId PK
+        datetime Fecha
+        int ProductoId FK
+        int EmpleadoId FK
+        string Tipo
+        string Motivo
+        int Cantidad
+        string Observacion
+    }
+    Promociones {
+        int PromocionId PK
+        string Nombre
+        int ProductoId FK
+        int CategoriaId FK
+        int Porcentaje
+        datetime FechaInicio
+        datetime FechaFin
+        bool Activa
+    }
+    Ventas {
+        int VentaId PK
+        datetime Fecha
+        int ClienteId FK
+        int EmpleadoId FK
+        int MetodoPagoId FK
+        bool Anulada
+    }
+    DetallesVenta {
+        int DetalleVentaId PK
+        int VentaId FK
+        int ProductoId FK
+        int Cantidad
+        decimal PrecioUnitario
+        int DescuentoPorcentaje
+    }
+    Compras {
+        int CompraId PK
+        datetime Fecha
+        int ProveedorId FK
+        int EmpleadoId FK
+        string NumeroFactura UK
+        string Observacion
+        bool Anulada
+    }
+    DetallesCompra {
+        int DetalleCompraId PK
+        int CompraId FK
+        int ProductoId FK
+        int Cantidad
+        decimal CostoUnitario
+    }
+    Devoluciones {
+        int DevolucionId PK
+        datetime Fecha
+        int VentaId FK
+        int EmpleadoId FK
+        string Motivo
+        string Observacion
+        bool Reintegrado
+    }
+    DetallesDevolucion {
+        int DetalleDevolucionId PK
+        int DevolucionId FK
+        int DetalleVentaId FK
+        int Cantidad
+    }
+```
+
+### Justificación de la normalización (1FN, 2FN y 3FN)
+
+- **1FN (atomicidad):** cada columna almacena un único valor indivisible; los múltiples renglones de cada operación se separan en `DetallesVenta`, `DetallesCompra` y `DetallesDevolucion`, evitando grupos repetitivos.
+- **2FN (sin dependencias parciales):** todas las tablas utilizan llave primaria simple (`*Id`), por lo que cada atributo no clave depende por completo de su clave primaria.
+- **3FN (sin dependencias transitivas ni totales redundantes):** cada entidad descriptiva vive en su propia tabla y se enlaza únicamente por llave foránea. Los campos calculados (`Total` en ventas/compras/devoluciones, `Subtotal` en los detalles, `Efecto` en ajustes y `Alcance`/`Estado` en promociones) están marcados con `[NotMapped]` y no se duplican en SQL Server.
+- **Datos históricos:** `PrecioUnitario`, `DescuentoPorcentaje` en `DetallesVenta` y `CostoUnitario` en `DetallesCompra` registran el valor exacto al momento de la transacción, garantizando que cambios futuros en `Productos` no alteren el historial contable.
+- **Integridad y rendimiento:** `Productos.Stock` se mantiene de forma controlada dentro de transacciones SQL (`BeginTransactionAsync`) y protegido con `CHECK ([Stock] >= 0)` para consultas rápidas de punto de venta sin recalcular todo el kardex en cada cobro, complementado con índices únicos y restricciones `CHECK` en BD.
 
 ---
 
